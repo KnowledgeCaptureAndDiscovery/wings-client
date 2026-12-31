@@ -110,10 +110,13 @@ class Component(object):
                                      'components/type/saveComponentJSON', postdata)
 
     def download_component(self, cid, dir_path):
+        cid = self.get_component_id(cid)
+        name = cid.rsplit('#', 1)[-1]
+        if not name or re.search(r'[/\\:]', name):
+            raise ValueError("Invalid component name")
         if not os.path.exists(dir_path):
             os.makedirs(dir_path)
-        file_path = "{}.zip".format(os.path.join(dir_path, cid))
-        cid = self.get_component_id(cid)
+        file_path = os.path.join(dir_path, "{}.zip".format(name))
         params = {'cid': cid}
         r = self.api_client.session.get(self.api_client.get_request_url() +
                             'components/fetch', params=params)
